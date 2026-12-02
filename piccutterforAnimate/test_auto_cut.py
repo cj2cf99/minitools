@@ -39,7 +39,7 @@ class RecordedModel:
             return {"additional": [], "reason": "测试前后组件都在计划内"}
         if prompt.startswith(app.PLAN_PROMPT):
             self.calls.append("plan")
-            return self.plan
+            return {"character_type": "other", **self.plan}
         if "现在只定位" in prompt:
             self.calls.append("fine")
             return {"children": [{"index": 0, "id": "centre", "box": [350, 350, 650, 650],
@@ -72,6 +72,47 @@ class Gates(unittest.TestCase):
 
     def run_art(self, limit):
         return app.run(self.input, self.out, self.model, Path("."), limit, segmenter=BoxSegmenter())[1]
+
+    def test_humanoid_needs_independent_limbs_hands_and_feet(self):
+        parts = [dict(spec(role, "visible", [10, 10, 990, 990]), body_role=role) for role in app.HUMANOID_ROLES]
+        parts[0]["face_layout"] = "standard"
+        plan = {"character_type": "humanoid", "parts": parts}
+        app.validate_plan(plan, (100, 100), require_type=True)
+        missing = dict(plan, parts=parts[:-1])
+        with self.assertRaisesRegex(ValueError, "foot-right"):
+            app.validate_plan(missing, (100, 100))
+        rule = {"role":"foot-right", "state":"outside_frame", "reason":"脚踝以下在画外"}
+        app.validate_plan(dict(missing, anatomy_exceptions=[rule]), (100, 100))
+        for invalid in [dict(rule,state="occluded"),dict(rule,reason="")]:
+            with self.assertRaises(ValueError):
+                app.validate_anatomy(dict(missing, anatomy_exceptions=[invalid]))
+        with self.assertRaisesRegex(ValueError, "重复"):
+            app.validate_anatomy(dict(plan, anatomy_exceptions=[rule]))
+        app.validate_anatomy({"character_type":"other", "parts":[]})
+        with self.assertRaises(ValueError):
+            app.validate_anatomy({"parts":parts}, require_type=True)
+
+    def test_template_face_hand_and_base_wear_for_new_humanoid(self):
+        parts = {role: dict(spec(role, "visible", [10, 10, 990, 990]), body_role=role) for role in app.HUMANOID_ROLES}
+        plan = {"character_type": "humanoid", "parts": list(parts.values())}
+        app.validate_plan(plan, (100, 100))  # 历史计划按原决定续跑。
+        self.assertEqual(parts["head"]["children"], [])
+        parts["head"].update(face_layout="standard", children=["右耳", "左耳"])
+        parts["hand-right"]["children"] = ["拇指"]
+        app.validate_plan(plan, (100, 100), require_type=True)
+        self.assertEqual(parts["head"]["children"], [*app.FACE_CHANNELS, "右耳", "左耳"])
+        self.assertEqual(parts["hand-right"]["children"], [])
+        self.assertEqual(parts["hand-right"]["appearance_slot"], "hand-right")
+        self.assertEqual(parts["torso"]["base_wear"], "top")
+        self.assertEqual(parts["shin-left"]["base_wear"], "bottom")
+        self.assertEqual(app.completion_appearance(parts["torso"]), "测试衣片")
+        self.assertIn("#f7ecd7", app.completion_appearance(dict(parts["torso"],visibility="partial")))
+        self.assertIn("#f0e1c6", app.completion_appearance(dict(parts["shin-left"],visibility="unseen")))
+        face = {"body_role": "head", "children": ["点眼"], "face_layout":"adapted", "face_reason":"原画使用点眼"}
+        shell = {"body_role":"torso"}
+        app.apply_layer_defaults({"character_type":"humanoid", "body_surface":"integral", "parts":[face,shell]})
+        self.assertEqual(face["children"], ["点眼"])
+        self.assertNotIn("base_wear", shell)
 
     def test_reject_resume_accept_then_split(self):
         with patch.object(app, "review", side_effect=[verdict(True), verdict(False)]):

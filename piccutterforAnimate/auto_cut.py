@@ -17,6 +17,16 @@ from gemini_art import DrawingError, Gemini, ModelError, ProviderRefusal
 
 
 ROOT = Path(__file__).resolve().parent
+HUMANOID_ROLES = ("head", "neck", "torso", "pelvis") + tuple(
+    name + "-" + side for side in ("left", "right")
+    for name in ("upperarm", "forearm", "hand", "thigh", "shin", "foot")
+)
+FACE_CHANNELS = tuple(side + channel for channel in ("眼白", "虹膜", "睫毛", "眉") for side in ("右", "左")) + ("鼻", "嘴")
+BASE_WEAR = {
+    "top": {"color": "#f7ecd7", "label": "浅暖象牙白不透明运动瑜伽上衣，合身有领口、下摆与布料接缝"},
+    "bottom": {"color": "#f0e1c6", "label": "偏浅肤色的淡米黄色不透明高腰瑜伽长裤，有腰头与沿外侧连续到踝部的裤缝"},
+}
+
 PLAN_PROMPT = """你是二维角色分层原画师。认真看这张新立绘，按可以各自活动和相互遮挡的完整大组件分组。
 覆盖图中角色，不要把背景当部件。先分头底、发型/帽饰、躯干/外衣、遮挡物、独立移动的肢体等，按实际形象增减。
 对称但能独立活动的部分分开。衣服只是表面纹理时可以归入躯干；遮住身体的大件外衣、包、挡板等单列。
@@ -35,6 +45,25 @@ partial 和 unseen 必须列出图中真实的前层 ID；visible 的 occluded_b
 头底若有能移动的眼睛（包括机械点眼）将两眼各列为子片；面具表面的刻线属于面具。跨越腕或踝活动关节的组件列出可动的手、前臂或脚。
 其余只列值得独立活动的子片，简单整片给空数组。确认遮住了头顶或关节的部件 box 含被盖住的形状，勿只框露出的区域。
 一根细带如果只露出一段，连同所属物件判断是否需要补全。相互交错时按实际可见片拆组，遮挡关系应当不存在循环。"""
+PLAN_PROMPT += """
+先判断整体形态。真人、写实或卡通人物、有四肢关节的拟人动物或机械人填 character_type 为 humanoid；其他结构填 other。
+对人形按角色自身左右逐项规划 16 个基本件：head 头、neck 颈、torso 胸腹、pelvis 骨盆；
+两侧分别是 upperarm 上臂、forearm 前臂、hand 手、thigh 大腿、shin 小腿、foot 脚，每个名称带 -left 或 -right。
+每个基本件必须是独立顶层部件，其 body_role 用以上英文名。左右分开，即便两腿交叠，手脚也独立于臂腿。
+双手默认保留整片，握拳、张开和特定手势用同一手腕接点换图。鞋可替换，独立鞋片标 appearance_slot 为 shoe-left / shoe-right。
+头发可拆前、后发，标 appearance_slot 为 hair-front / hair-back，两片共用一套发型和头部接点。其余衣服和道具单独分组。
+人形头部填 face_layout。正面或近正面的一般人脸填 standard，程序会在头部通过后细拆左右眼白、虹膜、睫毛、眉、鼻和嘴，
+嘴的开闭共用一处；children 仅需补充耳或确有依据的特殊细节。无五官面罩、单眼、明确侧脸或点眼等填 adapted，
+并给 face_reason 及实际需要活动的 children。以原画的线条、写实程度和可见性为依据。
+有服装的人形躯干、骨盆与双腿默认有浅暖象牙白运动上衣和淡米黄高腰瑜伽长裤作可改色的内搭。它是贴身的不透明织物，
+保留领口、腰头和布缝。可见的衣装、肤色和纹理必须保留。仅对遮挡且无服装依据的区域采用默认底衣，外衣另层。
+有明确整体硬壳、无衣料结构的拟人角色，根级给 body_surface 为 integral，其余可省略。
+图内被外衣、头发或其他肢体挡住的组件照常建件，根据遮挡记录 partial 或 unseen，并规划其接点和样式一致的保守补全。
+画框完全裁掉的部位单列在根级 anatomy_exceptions 中，形如 {"role":"foot-left","state":"outside_frame","reason":"小腿中段在下画框截断"}；
+角色设计确实没有某结构时，用 absent_by_design 并给可见证据。半遮挡、宽松衣服、推测困难都不属于例外。完整人形的例外数组为空。
+维持原人物身份、比例、姿势、材质、线条或照片的光照纹理，绘图风格以来源为准。
+"""
+
 
 
 def save_json(path, value):
@@ -90,7 +119,69 @@ def verify_points(part, size, required=True):
         raise ValueError("可见部件需要原图前景点")
 
 
-def validate_plan(plan, size):
+def validate_anatomy(plan, require_type=False):
+    kind = plan.get("character_type")
+    if kind is None and not require_type:
+        return  # 允许读取以前未记录结构分类的存档。
+    if kind not in ("humanoid", "other"):
+        raise ValueError("先判断 character_type 为 humanoid 或 other")
+    if kind == "other":
+        return
+    roles = set()
+    def claim(role):
+        if role not in HUMANOID_ROLES or role in roles:
+            raise ValueError(f"人体部位无效或重复：{role}")
+        roles.add(role)
+    for part in plan["parts"]:
+        if part.get("body_role") is not None:
+            claim(part["body_role"])
+    exceptions = plan.get("anatomy_exceptions", [])
+    if not isinstance(exceptions, list):
+        raise ValueError("anatomy_exceptions 需是列表")
+    for entry in exceptions:
+        if (not isinstance(entry, dict) or entry.get("state") not in ("outside_frame", "absent_by_design")
+                or not isinstance(entry.get("reason"), str) or not entry["reason"].strip()):
+            raise ValueError("画外或形态缺失部位需给出原图依据")
+        claim(entry.get("role"))
+    missing = [role for role in HUMANOID_ROLES if role not in roles]
+    if missing:
+        raise ValueError("人形基础部件遗漏：" + "、".join(missing))
+
+
+def apply_layer_defaults(plan):
+    """新方案的细切与换图规则。已保存的方案继续沿用当时的决定。"""
+    if plan.get("character_type") != "humanoid":
+        return
+    for part in plan["parts"]:
+        role = part.get("body_role") or ""
+        if role == "head":
+            layout = part.get("face_layout")
+            if layout == "standard":
+                part["children"] = list(dict.fromkeys([*FACE_CHANNELS, *part.get("children", [])]))
+            elif layout != "adapted" or not isinstance(part.get("face_reason"), str) or not part["face_reason"].strip():
+                raise ValueError("人形头部需要 face_layout。特殊脸型需给出 face_reason 及实际可拆子片")
+        if role in ("hand-right", "hand-left"):
+            part["appearance_slot"] = role
+            part["children"] = []
+        slot = part.get("appearance_slot")
+        if slot is not None and slot not in ("hand-right", "hand-left", "shoe-left", "shoe-right", "hair-front", "hair-back"):
+            raise ValueError("请使用方案规定的手、鞋或前后发替换位置")
+        if plan.get("body_surface") == "integral":
+            continue
+        wear = "top" if role == "torso" else "bottom" if role == "pelvis" or role.startswith(("thigh-", "shin-")) else None
+        if wear:
+            part["base_wear"] = wear
+
+
+def completion_appearance(part):
+    spec = BASE_WEAR.get(part.get("base_wear"))
+    if not spec or part["visibility"] == "visible":
+        return part["appearance"]
+    return (part["appearance"] + "。可信原图像素、可见衣装和肤色须保留。仅遮挡且无原有衣物证据的区域使用"
+            + spec["label"] + "，布料基色 " + spec["color"] + "。保持同一人物的体型、姿势、画风和光照。")
+
+
+def validate_plan(plan, size, *, require_type=False):
     parts = plan["parts"]
     if not isinstance(parts, list) or not parts:
         raise ValueError("方案必须含大部件")
@@ -113,6 +204,9 @@ def validate_plan(plan, size):
         if kind != "unseen":
             prompts_for(p, size, part_crop(p, size))
     front_first(parts)
+    validate_anatomy(plan, require_type)
+    if require_type:
+        apply_layer_defaults(plan)
     return plan
 
 
@@ -166,7 +260,7 @@ def check_hidden_groups(model, source, plan):
             raise ValueError("需要补充列表和判断依据")
         if any(p.get("visibility") != "unseen" or p.get("positive") or p.get("negative") for p in extra):
             raise ValueError("复查仅补充完全没有可见证据的部件")
-        return validate_plan({"parts": plan["parts"]+extra, "hidden_check": answer["reason"],
+        return validate_plan({**plan, "parts": plan["parts"]+extra, "hidden_check": answer["reason"],
                               "hidden_check_version": 2}, source.size)
     return checked_vision(model, prompt, [on_background(source)], parse)
 
@@ -798,6 +892,14 @@ def update_manifest(root, state, parts):
         item = state["parts"].get(sid, {"status": "waiting", "attempts": 0})
         record = {"id": sid, "label": p["label"], "visibility": p["visibility"], "occluded_by": p["occluded_by"],
                   "crop": part_crop(p, state["size"]), **item}
+        if p.get("body_role"):
+            record["body_role"] = p["body_role"]
+        if p.get("appearance_slot"):
+            record["appearance_slot"] = p["appearance_slot"]
+        if p.get("base_wear") in BASE_WEAR:
+            record["base_wear"] = {"piece": p["base_wear"], **BASE_WEAR[p["base_wear"]]}
+        if p.get("face_layout"):
+            record["face_layout"] = p["face_layout"]
         if item["status"] in ("accepted", "done"):
             record["complete"] = f"parts/{sid}/complete.png"
             record["visible"] = f"parts/{sid}/visible.png"
@@ -809,6 +911,8 @@ def update_manifest(root, state, parts):
         records.append(record)
     manifest = {"source": "source.png", "size": state["size"], "finished": all(r["status"] == "done" for r in records),
                 "parts": records}
+    if state.get("anatomy"):
+        manifest["anatomy"] = state["anatomy"]
     save_json(root / "layers.json", manifest)
     return manifest
 
@@ -952,12 +1056,14 @@ def run(source_path, out, model, sam_dir, limit, segmenter=None):
         plan = validate_plan(read_json(plan_file), source.size)
     else:
         print("看图规划大部件和遮挡关系…", flush=True)
-        plan = checked_vision(model, PLAN_PROMPT, [on_background(source)], lambda value: validate_plan(value, source.size))
+        plan = checked_vision(model, PLAN_PROMPT, [on_background(source)], lambda value: validate_plan(value, source.size, require_type=True))
         save_json(plan_file, plan)
     if plan.get("hidden_check_version") != 2:
         print("复查完全不可见的活动部件…", flush=True)
         plan = check_hidden_groups(model, source, plan)
         save_json(plan_file, plan)
+    if plan.get("character_type"):
+        state["anatomy"] = {"character_type": plan["character_type"], "exceptions": plan.get("anatomy_exceptions", [])}
     parts = front_first(plan["parts"])
     check_cached_ownership(root, state, parts)
     manifest = update_manifest(root, state, parts)
@@ -973,7 +1079,7 @@ def run(source_path, out, model, sam_dir, limit, segmenter=None):
     occupied = np.zeros((source.height, source.width), dtype=bool)
     for p in parts:
         sid = p["id"]
-        p = dict(p, siblings=[q["label"] for q in parts if q["id"] != sid])
+        p = dict(p, appearance=completion_appearance(p), siblings=[q["label"] for q in parts if q["id"] != sid])
         x, y, ex, ey = part_crop(p, source.size)
         window = occupied[y:ey, x:ex]
         info = state["parts"].setdefault(sid, {"status": "waiting", "attempts": 0})
