@@ -73,6 +73,19 @@ class Gates(unittest.TestCase):
     def run_art(self, limit):
         return app.run(self.input, self.out, self.model, Path("."), limit, segmenter=BoxSegmenter())[1]
 
+    def test_display_group_survives_export_and_accepts_older_plans(self):
+        part = spec("clasp", "visible", [100, 100, 900, 900])
+        plan = {"character_type": "other", "parts": [part]}
+        app.validate_plan(plan, (100, 100), require_type=True)
+        part["display_group"] = "ornament"
+        app.validate_plan(plan, (100, 100), require_type=True)
+        self.out.mkdir()
+        manifest = app.update_manifest(self.out, {"size": [100, 100], "parts": {}}, [part])
+        self.assertEqual(manifest["parts"][0]["display_group"], "ornament")
+        part["display_group"] = "unknown"
+        with self.assertRaisesRegex(ValueError, "display_group"):
+            app.validate_plan(plan, (100, 100), require_type=True)
+
     def test_humanoid_needs_independent_limbs_hands_and_feet(self):
         parts = [dict(spec(role, "visible", [10, 10, 990, 990]), body_role=role) for role in app.HUMANOID_ROLES]
         parts[0]["face_layout"] = "standard"

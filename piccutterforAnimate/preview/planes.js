@@ -1,9 +1,6 @@
-import {families,facePlanes,facePlane,paintRecord} from './appearance.js';
+import {innerPlanes,planeFor,currentStack,tierRuns,paintRecord} from './appearance.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const mainOrder=['rear','body','lower','upper','tips','face','front'];
-const bodyPlanes={core:'颈、躯干与骨盆',arms:'双臂',legs:'双腿'};
-const tipPlanes={hands:'双手',feet:'双脚'};
 const bbox=list=>[Math.min(...list.map(r=>r.rect[0])),Math.min(...list.map(r=>r.rect[1])),Math.max(...list.map(r=>r.rect[2])),Math.max(...list.map(r=>r.rect[3]))];
 const mix=(a,b,t)=>a+(b-a)*t;
 const rgba=(hex,a)=>'rgba('+[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)).join(',')+','+a+')';
@@ -23,61 +20,95 @@ export function pickScene(hits,x,y){
  const top=[...hits].reverse();
  return top.find(h=>h.labelHit&&inside(h))||top.find(h=>h.im&&inside(h)&&opaque(h,x,y));
 }
-function grouped(records,view){
- const selected=view.family||'face';
- const filtered=view.focus?records.filter(r=>r.group===selected):records;
- const names=!view.focus?Object.fromEntries(mainOrder.map(k=>[k,families[k].name])):selected==='face'?facePlanes:selected==='body'?bodyPlanes:selected==='tips'?tipPlanes:{[selected]:families[selected].name};
- const key=r=>!view.focus?r.group:selected==='face'?facePlane(r.id):selected==='body'?(/arm-/.test(r.id)?'arms':/^(thigh|shin)-/.test(r.id)?'legs':'core'):selected==='tips'?(r.id.startsWith('hand')?'hands':'feet'):selected;
- return Object.entries(names).map(([id,name])=>{const parts=filtered.filter(r=>key(r)===id);return {id,name,parts,group:view.focus?selected:id};}).filter(p=>p.parts.length);
+function grouped(meta,records,state,view){
+ const stack=currentStack(meta,state),group=stack.find(p=>p.id===view.family)||stack[0];
+ const planes=view.focus?Object.entries(innerPlanes[group.family]||{[group.family]:group.name}).map(([id,name])=>({
+  id,name,tier:group.tier,group:group.id,color:group.color,parts:records.filter(r=>r.group===group.id&&planeFor(r.id,group.family)===id)
+ })):stack.map(p=>({id:p.id,name:p.name,tier:p.tier,group:p.id,color:p.color,parts:records.filter(r=>r.group===p.id)}));
+ // 数据和检查器均为从前到后。画布要先画远处，再覆盖近处。
+ return planes.filter(p=>p.parts.length).reverse();
 }
 function outline(g,pts,fill,stroke,weight=1){
  g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();
  if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=weight;g.stroke();}
 }
 const rectPts=b=>[[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]];
-function leaders(g,marks,w,h,compact){
- // 用两行排布近似重合的标注，引线仍然连接各自所在平面。
- const rows=[[],[]],valid=compact?marks.filter(m=>m.selected):marks;
- for(const m of [...valid].sort((a,b)=>a.x-b.x)){
-  const font=compact?11:12;g.font='600 '+font+'px "Microsoft YaHei UI",sans-serif';
-  const size=g.measureText(m.name).width+18,selected=m.selected;
-  let row=rows[0].length&&m.x-size/2<rows[0].at(-1).right+5?1:0;
-  let left=clamp(m.x-size/2,6,w-size-6);if(rows[row].length)left=Math.max(left,rows[row].at(-1).right+4);left=Math.min(left,w-size-5);
-  const y=h-13-row*23;rows[row].push({right:left+size});
-  g.strokeStyle=rgba(m.color,selected?.9:.52);g.lineWidth=selected?1.5:1;g.beginPath();g.moveTo(m.x,m.y);g.lineTo(m.x,Math.max(m.y+3,y-18));g.lineTo(left+size/2,y-13);g.stroke();
-  g.beginPath();g.arc(m.x,m.y,selected?2.8:2,0,Math.PI*2);g.fillStyle=m.color;g.fill();
-  g.beginPath();g.roundRect(left,y-11,size,20,5);g.fillStyle=selected?m.color:m.labelBg;g.fill();g.strokeStyle=rgba(m.color,.5);g.lineWidth=.7;g.stroke();
-  g.fillStyle=selected?'#fff':m.ink;g.textAlign='center';g.textBaseline='middle';g.fillText(m.name,left+size/2,y-.4);
-  m.hits.push({id:m.id,group:m.group,labelHit:true,b:[left,y-11,left+size,y+9]});
+function leaders(g,marks,w,h,focus){
+ if(!marks.length)return;
+ const margin=8,gap=4;
+ g.font='600 12px "Microsoft YaHei UI",sans-serif';
+ for(const m of marks)m.width=g.measureText(m.name).width+14;
+ const available=w-2*margin,required=marks.reduce((n,m)=>n+m.width,0)+gap*(marks.length-1);
+ const compact=required>available;
+ // 标签沿深度轴排列；单个手势偏在一侧时也不会改变阅读顺序。
+ let next=margin;
+ for(const [i,m] of marks.entries()){
+  m.left=compact?margin+available*(i+.5)/marks.length-m.width/2:Math.max(next,clamp(m.axis-m.width/2,margin,w-margin-m.width));
+  next=m.left+m.width+gap;
+ }
+ next=w-margin;
+ for(const m of [...marks].reverse()){
+  if(!compact)m.left=Math.min(m.left,next-m.width);
+  m.left=clamp(m.left,margin,w-margin-m.width);next=m.left-gap;
+ }
+ const y=h-(focus?18:41);
+ for(const m of marks){
+  if(compact&&!m.selected)continue;
+  const mid=m.left+m.width/2;
+  g.strokeStyle=rgba(m.color,m.selected?.82:.42);g.lineWidth=m.selected?1.4:.8;
+  g.beginPath();g.moveTo(m.x,m.y);g.lineTo(m.x,y-20);g.lineTo(mid,y-12);g.stroke();
+  g.beginPath();g.arc(m.x,m.y,m.selected?2.6:1.8,0,Math.PI*2);g.fillStyle=m.color;g.fill();
+  g.beginPath();g.roundRect(m.left,y-11,m.width,21,5);g.fillStyle=m.selected?m.color:m.labelBg;g.fill();g.strokeStyle=rgba(m.color,.5);g.lineWidth=.8;g.stroke();
+  g.fillStyle=m.selected?'#fff':m.ink;g.textAlign='center';g.textBaseline='middle';g.fillText(m.name,mid,y);
+  m.hits.push({id:m.id,group:m.group,labelHit:true,b:[m.left,y-11,m.left+m.width,y+10]});
+ }
+ if(focus)return;
+ const bands=tierRuns(marks);
+ for(const band of bands){
+  const first=band.items[0],last=band.items.at(-1),l=first.left,r=last.left+last.width,mid=(l+r)/2,y=h-12;
+  g.font='600 11px "Microsoft YaHei UI",sans-serif';const textWidth=g.measureText(band.tier).width+8;
+  g.strokeStyle=rgba(first.color,.7);g.lineWidth=1;g.beginPath();
+  for(const [from,to] of [[l,mid-textWidth/2],[r,mid+textWidth/2]]){
+   g.moveTo(from,y-4);g.lineTo(from,y);if(Math.abs(to-mid)<Math.abs(from-mid))g.lineTo(to,y);
+  }
+  g.stroke();g.textAlign='center';g.textBaseline='middle';g.fillStyle=first.ink;g.fillText(band.tier,mid,y);
  }
 }
 
 export function projectScene(g,w,h,meta,records,state,view){
- const plates=grouped(records,view),hits=[],spread=clamp(view.spread??1,0,1);
+ const plates=grouped(meta,records,state,view),hits=[],spread=clamp(view.spread??1,0,1);
  if(!plates.length)return hits;
  const focus=!!view.focus,compact=w<500,zoom=view.zoom||1,all=plates.flatMap(p=>p.parts);
- let box=focus?bbox(all):[230,6,848,1440];
+ const box=focus?bbox(all):[0,0,meta.width,meta.height];
  const cx=(box[0]+box[2])/2,cy=(box[1]+box[3])/2,worldH=box[3]-box[1],worldW=box[2]-box[0];
- const yaw=(view.yaw??51)*Math.PI/180*spread,pitch=(view.pitch??14)*Math.PI/180*spread;
+ const yaw=(view.yaw??-51)*Math.PI/180*spread,pitch=(view.pitch??14)*Math.PI/180*spread;
  const co=Math.cos(yaw),si=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
- const gap=focus?Math.max(worldH*.17,worldW*.45):400;
+ const gap=focus?Math.max(worldH*.17,worldW*.45):worldH*.21;
+ let total=0;
+ for(const [i,plate] of plates.entries()){
+  if(i)total+=(!focus&&plates[i-1].tier!==plate.tier)?1.55:1;
+  plate.step=total;
+ }
  const focal=Math.max(worldH*5.5,worldW*5,gap*plates.length*3.1);
  const project=(x,y,z)=>{
    const depth=(z*co-(x-cx)*si);
    const k=focal/(focal-z*co*cp);
    return [((x-cx)*co+z*si)*k,((y-cy)*cp+depth*sp)*k];
  };
- for(const [i,p] of plates.entries()){
-   p.z=(i-(plates.length-1)/2)*gap*spread;
+ for(const p of plates){
+   p.z=(p.step-total/2)*gap*spread;
    const b=bbox(p.parts),pad=focus?Math.max(9,worldW*.04):23;
    p.box=[b[0]-pad,b[1]-pad,b[2]+pad,b[3]+pad];
    p.world=rectPts(p.box).map(([x,y])=>project(x,y,p.z));
  }
  const ext=plates.flatMap(p=>p.world);
  const xMin=Math.min(...ext.map(p=>p[0])),xMax=Math.max(...ext.map(p=>p[0])),yMin=Math.min(...ext.map(p=>p[1])),yMax=Math.max(...ext.map(p=>p[1]));
- const padX=compact?15:27,topPadding=focus?19:24,bottomPadding=mix(18,compact?37:58,spread);
- const scale=Math.min((w-padX*2)/Math.max(1,xMax-xMin),(h-topPadding-bottomPadding)/Math.max(1,yMax-yMin))*zoom;
- const tx=w/2-(xMin+xMax)/2*scale,ty=(h+topPadding-bottomPadding)/2-(yMin+yMax)/2*scale;
+ const padX=compact?13:23,topPadding=24,bottomPadding=mix(14,focus?48:75,spread);
+ const targetScale=Math.min((w-padX*2)/Math.max(1,xMax-xMin),(h-topPadding-bottomPadding)/Math.max(1,yMax-yMin))*zoom;
+ const blend=focus?1:clamp(spread/.30,0,1),flatScale=Math.min((w-26)/meta.width,(h-28)/meta.height)*zoom;
+ const scale=mix(flatScale,targetScale,blend);
+ const tx=mix(w/2,w/2-(xMin+xMax)/2*targetScale,blend);
+ const ty=mix(h/2,(h+topPadding-bottomPadding)/2-(yMin+yMax)/2*targetScale,blend);
  const screen=(x,y,z)=>{const p=project(x,y,z);return [tx+scale*p[0],ty+scale*p[1]];};
  const dark=document.documentElement.dataset.theme==='cyber';
  const ink=dark?'#d4e8e4':'#28443d',labelBg=dark?'#233b3b':'#f9fbf5';
@@ -90,7 +121,7 @@ export function projectScene(g,w,h,meta,records,state,view){
  const marks=[];
  const chosenDetail=view.detail||'face-base';
  for(const p of plates){
-   const color=families[p.group].color,selected=focus?(p.parts.some(r=>r.id===chosenDetail)):p.group===view.family;
+   const color=p.color,selected=focus?(p.parts.some(r=>r.id===chosenDetail)):p.group===view.family;
    const corners=rectPts(p.box).map(([x,y])=>screen(x,y,p.z));
    if(spread>.02){
      const thick=Math.max(2,Math.min(7,scale*worldH*.015))*spread;
@@ -110,9 +141,14 @@ export function projectScene(g,w,h,meta,records,state,view){
    g.restore();
    if(spread>.45){
      const x=(corners[2][0]+corners[3][0])/2,y=(corners[2][1]+corners[3][1])/2;
-     marks.push({name:p.name,id:p.parts[0].id,group:p.group,x,y:Math.min(y,h-62),selected,color,ink,labelBg,hits});
+     marks.push({name:p.name,id:p.parts[0].id,group:p.group,tier:p.tier,x,y,axis:screen(cx,cy,p.z)[0],selected,color,ink,labelBg,hits});
    }
  }
- leaders(g,marks,w,h,compact);
+ if(yaw<=0)marks.reverse();
+ leaders(g,marks,w,h,focus);
+ if(spread>.45){
+  g.save();g.font='600 12px "Microsoft YaHei UI",sans-serif';g.fillStyle=ink;g.textBaseline='top';g.textAlign='left';
+  g.fillText(Math.abs(view.yaw??-51)<1?'正面叠放':yaw<0?'前景 → 后景':'后景 → 前景',13,10);g.restore();
+ }
  return hits;
 }

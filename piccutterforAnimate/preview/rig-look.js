@@ -58,7 +58,7 @@ export async function rigMaterials(meta,s,images,manifest){
  const render=(name,ids)=>atlas(meta,boxes[name],ids.map(id=>records.find(r=>r.id===id)).filter(Boolean));
  for(const [side,short] of [['left','l'],['right','r']]){
   const name='leg_'+short;
-  replacements.set(name,render(name,['thigh-'+side,'shin-'+side,'foot-'+side]));
+  replacements.set(name,render(name,['thigh-'+side,'shin-'+side,'foot-'+side,'ankle-'+side,'shoe-'+side]));
   if(look.baseOnly)replacements.set('upperarm_'+short,render('upperarm_'+short,['upperarm-'+side,'forearm-'+side]));
   const slot=short==='r'?'handRight':'handLeft',key='hand_'+short;
   const p=meta.parts.find(r=>r.id==='hand-'+side);

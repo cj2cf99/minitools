@@ -111,12 +111,55 @@ def split_dress(out, item):
     pic=np.array(Image.open(out/"pieces/dress/complete.png").convert("RGBA"))
     yy,xx=np.ogrid[y:b,x:r]
     upper=yy<(628+np.square((xx-541)/135)*1.25)
-    return [export_detail(out,id_,label,Image.fromarray(np.where(sel[:,:,None],pic,0)),(x,y))
-            for id_,label,sel in [("bodice","上衣",upper),("skirt","下装",~upper)]]
+    # 沿白发试样原领结的外缘取原像素。衣领滚边和中线纽扣属于衣身。
+    bx,by=371-x,401-y
+    cy,cx=np.ogrid[:pic.shape[0],:pic.shape[1]]
+    u,v=cx-bx,cy-by
+    start=np.interp(abs(u-170),[0,6,12,18,26,37,51],[54,54,56,61,68,75,85])
+    area=(u>=117)&(u<=223)&(v>=start)&(v<=180)&(pic[:,:,3]==255)
+    for button_y in (102,143):
+        area &= ((u-170)/7.5)**2+((v-button_y)/7.5)**2>1
+    lum=cv2.cvtColor(pic[:,:,:3],cv2.COLOR_RGB2GRAY)
+    ink=((lum<192)&area).astype(np.uint8)
+    ribbon=cv2.dilate(ink,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7))).astype(bool)&area
+    clean=pic.copy()
+    # 以同一行领结两边的浅色衣料插值，避免黑色缎带沿补底边缘渗入。
+    for row in np.flatnonzero(ribbon.any(axis=1)):
+        samples=[]
+        for col in (109,230):
+            patch=pic[max(0,row-2):row+3,bx+col-5:bx+col+6,:3]
+            cloth=patch[patch.min(axis=2)>198]
+            samples.append(np.median(cloth,axis=0) if len(cloth) else np.array([248,247,247]))
+        cols=np.flatnonzero(ribbon[row]);weight=np.clip((cols-bx-109)/121,0,1)[:,None]
+        clean[row,cols,:3]=np.rint(samples[0]*(1-weight)+samples[1]*weight).astype(np.uint8)
+    bodice=export_detail(out,"bodice","上衣",Image.fromarray(np.where(upper[:,:,None],clean,0)),(x,y))
+    bodice["occluded_by"]=["neck-bow"]
+    return [bodice,
+            export_detail(out,"skirt","下装",Image.fromarray(np.where(upper[:,:,None],0,pic)),(x,y)),
+            export_detail(out,"neck-bow","领结",Image.fromarray(np.where(ribbon[:,:,None],pic,0)),(x,y))]
+
+
+def split_shoe(out,item,side):
+    # 从玛丽珍鞋口取实际露出的袜面；鞋面、搭带、扣环和鞋底一起跟随原脚关节。
+    x,y,_,_=item["crop"]
+    pic=np.array(Image.open(out/"pieces"/item["id"]/"complete.png").convert("RGBA"))
+    h,w=pic.shape[:2]
+    row,col=np.ogrid[:h,:w]
+    light=(cv2.cvtColor(pic[:,:,:3],cv2.COLOR_RGB2GRAY)>135)&(pic[:,:,3]>0)
+    window=(row<h*.52)&(col>w*.08)&(col<w*.92)
+    _,labels,stats,_=cv2.connectedComponentsWithStats((light&window).astype(np.uint8))
+    sock=labels==(1+np.argmax(stats[1:,cv2.CC_STAT_AREA]))
+    prefix="右" if side=="right" else "左"
+    ankle=export_detail(out,"ankle-"+side,prefix+"脚（袜面）",Image.fromarray(np.where(sock[:,:,None],pic,0)),(x,y))
+    shoe=export_detail(out,"shoe-"+side,prefix+"鞋",Image.fromarray(np.where(sock[:,:,None],0,pic)),(x,y))
+    ankle["occluded_by"]=[shoe["id"]]
+    return [ankle,shoe]
+
 
 def build_details(project,out,parts,size):
     ref=project.parent.parent/"WebCharacter"/"assets"/"source-layers"
     by_id={p["id"]:p for p in parts}
     face=split_face(out,ref,size,by_id["head"])
     dress=split_dress(out,by_id["dress"])
-    return {"head":face,"dress":dress}
+    return {"head":face,"dress":dress,
+            **{"foot-"+side:split_shoe(out,by_id["foot-"+side],side) for side in ("right","left")}}

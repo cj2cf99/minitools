@@ -202,7 +202,12 @@ body:has(.pc-app) #view{max-width:1560px;width:100%;margin-inline:auto;padding:c
 .pc-depth-toolbar output{width:29px}
 #tool .pc-depth-toolbar button,#tool .pc-focus{min-height:26px;width:auto;padding:3px 8px;font-size:12px;border:1px solid var(--pc-line);border-radius:6px;color:var(--pc-jade);background:var(--pc-sheet);white-space:nowrap}
 #tool .pc-depth-toolbar button::before,#tool .pc-focus::before{display:none}
-.pc-families{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:10px 0 3px}
+.pc-families{display:grid;gap:5px;margin:10px 0 3px}
+.pc-tier{display:grid;grid-template-columns:29px minmax(0,1fr);gap:5px;align-items:start}
+.pc-tier>strong{padding-top:7px;font-size:11px;line-height:15px;color:var(--pc-muted)}
+.pc-tier>div{display:flex;flex-wrap:wrap;gap:3px}
+#tool .pc-tier>div button{padding-inline:6px}
+.pc-tier+.pc-tier{border-top:1px solid var(--pc-line);padding-top:5px}
 #tool .pc-families button{display:flex;min-width:0;min-height:29px;gap:4px;padding:3px 2px;border:1px solid var(--pc-line);border-radius:6px;font-size:12px;white-space:nowrap;background:var(--pc-sheet);color:var(--pc-ink)}
 .pc-families button i{width:6px;height:6px;border-radius:50%;background:var(--plate-color);flex:none}
 #tool .pc-families button[aria-pressed=true]{border-color:var(--plate-color);background:color-mix(in srgb,var(--plate-color) 14%,var(--pc-paper));font-weight:700}
@@ -236,5 +241,4 @@ body:has(.pc-app) #view{max-width:1560px;width:100%;margin-inline:auto;padding:c
 #pc-dialog input[type=file]{max-width:100%;padding:6px;font-size:12px}
 #pc-upload-msg:not(:empty){color:var(--pc-jade)}
 @media(min-width:901px){#pc-inspector{max-height:clamp(540px,calc(100dvh - 177px),870px);overflow-y:auto;scrollbar-width:thin}}
-@media(min-width:651px) and (max-width:1080px){.pc-families{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:650px){.pc-depth-toolbar{gap:4px 8px;margin:4px 5px 0;padding:2px 0}.pc-depth-toolbar label{gap:2px}.pc-depth-toolbar input{width:48px}.pc-families{grid-template-columns:repeat(4,minmax(0,1fr))}.pc-feature-row{padding-block:4px}.pc-struct-row .pc-piece-select{min-height:30px}}
+@media(max-width:650px){.pc-depth-toolbar{gap:4px 8px;margin:4px 5px 0;padding:2px 0}.pc-depth-toolbar label{gap:2px}.pc-depth-toolbar input{width:48px}.pc-feature-row{padding-block:4px}.pc-struct-row .pc-piece-select{min-height:30px}}

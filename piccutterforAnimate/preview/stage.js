@@ -45,9 +45,12 @@ export async function paintStage(canvas,meta,state,view){
     Math.min((width-75)/(bounds[2]-bounds[0]),(height-84)/(bounds[3]-bounds[1]),2.2))*zoom;
   const x=width/2-(bounds[0]+bounds[2])/2*scale,y=height/2-(bounds[1]+bounds[3])/2*scale;
   g.drawImage(im,x,y,im.width*scale,im.height*scale);
-  if(stage===0 && (mode==='groups'||mode==='exploded')){
+  if(mode==='exploded'){
+    const mat=[scale,0,0,scale,x,y];
+    return records.map(r=>({...r,mat,b:r.rect.map((v,i)=>v*scale+(i%2?y:x))}));
+  }
+  if(stage===0 && mode==='groups'){
     areas=meta.parts.map(p=>({id:p.id,b:p.bounds.map((v,i)=>v*scale+(i%2?y:x))}));
-    if(mode==='exploded')return areas;
     const active=areas.find(a=>a.id===item.id);
     const [l,t,r,b]=active.b;const tone=partsInfo[item.id].color;
     g.strokeStyle=tone;g.lineWidth=1;g.setLineDash([4,4]);g.strokeRect(l,t,r-l,b-t);g.setLineDash([]);

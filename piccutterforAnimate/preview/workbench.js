@@ -1,4 +1,4 @@
-import {defaultLook,families,familyFor,swappableSlot} from '/preview-static/appearance.js';
+import {defaultLook,familyFor,swappableSlot,currentStack} from '/preview-static/appearance.js';
 import {pickScene} from '/preview-static/planes.js';
 import {structuralPanel,appearanceControls,representative,uploadDialog,uploadHelp} from '/preview-static/structure-panel.js';
 import {partsInfo, paintStage} from '/preview-static/stage.js';
@@ -37,8 +37,8 @@ export function mount(el,heading){
   const abort=new AbortController(), opts={signal:abort.signal};
   let s=initial(), meta,catalog,clip,clipPromise,rig,observer,live=true,serial=0;
   let mode='groups',zoom=1,grid=true,t=0,speed=1,playing=false,loop=true,raf=0,lastTick=0,hits=[];
-  let family='face',detail='face-base',focus=false,yaw=51,pitch=14,drag=null,ateClick=false,outfitOpen=false;
-  let spread=1,shownSpread=1,opening=0;
+  let family='face',detail='face-base',focus=false,yaw=-51,pitch=14,drag=null,ateClick=false,outfitOpen=false;
+  let orderStamp='',spread=1,shownSpread=1,opening=0;
   let queue=Promise.resolve(),saveTimer,saveN=0,savestatus='本机预览',toastTimer;
   const $=sel=>el.querySelector(sel), $$=sel=>[...el.querySelectorAll(sel)];
   heading.classList.add('pc-head');
@@ -66,8 +66,17 @@ export function mount(el,heading){
     $('.pc-progress-line i').style.width=(s.library.length&&s.unlocked===5?100:s.unlocked/6*100)+'%';
   }
   const struct=()=>s.stage===2||(s.stage===0&&mode==='exploded');
+  const orderKey=stack=>stack.map(g=>g.id+':'+g.parts.map(p=>p.id).join(',')).join('|');
   function right(){
     if(!meta)return;
+    if(struct()){
+      const stack=currentStack(meta,s);orderStamp=orderKey(stack);
+      const selected=stack.find(g=>g.parts.some(p=>p.id===detail));if(selected)family=selected.id;
+      if(!stack.some(group=>group.id===family)){
+        const group=stack.find(g=>g.id==='body')||stack[0],row=group.parts.find(p=>p.id===representative[group.id])||group.parts[0];
+        family=group.id;detail=row.id;s.part=row.parent;
+      }
+    }
     const view={mode,family,detail,focus,outfitOpen};
     const extras='<details class="pc-outfit-details" '+(outfitOpen?'open':'')+'><summary>'+ico('sliders')+'换图与底衣</summary>'+appearanceControls(s)+'</details>';
     if(s.stage===0 && mode==='wardrobe'){
@@ -76,13 +85,21 @@ export function mount(el,heading){
     $('#pc-inspector').innerHTML=struct()?structuralPanel(s,meta,view,partsInfo):inspector(s,meta,view,clip)+(s.stage===0||s.stage===3?extras:'');
   }
   function choosePiece(id,group){
-    family=group||familyFor(id);detail=id;
-    s.part=partsInfo[id]?id:family==='face'?'head':family==='upper'||family==='lower'?'dress':representative[family];
-    right();draw();save();
+    const chosen=currentStack(meta,s).find(g=>g.id===(group||familyFor(id)));
+    const piece=chosen?.parts.find(p=>p.id===id);
+    if(!piece)return;
+    family=chosen.id;detail=id;s.part=piece.parent;right();draw();save();
   }
-  function chooseFamily(f){
-    if(!families[f])return;
-    choosePiece(f==='face'?'face-base':f==='upper'?'bodice':f==='lower'?'skirt':representative[f],f);
+  function chooseFamily(id){
+    const group=currentStack(meta,s).find(g=>g.id===id);if(!group)return;
+    const preferred=group.parts.find(p=>p.id===representative[id])||group.parts[0];
+    choosePiece(preferred.id,id);
+  }
+  function locatePart(id){
+    const stack=currentStack(meta,s),group=stack.find(g=>g.id===familyFor(id)&&g.parts.some(p=>p.parent===id))||stack.find(g=>g.parts.some(p=>p.parent===id))||stack[0];
+    family=group.id;
+    const current=group.parts.filter(p=>p.parent===id);
+    detail=(current.find(p=>p.id===id||p.id===representative[family])||current[0]||group.parts[0]).id;
   }
   function camera(y,p){
     yaw=clamp(y,-72,72);pitch=clamp(p,-30,30);
@@ -102,7 +119,7 @@ export function mount(el,heading){
   }
   function selectedPart(id){
     if(!partsInfo[id])return;
-    s.part=id;family=id==='dress'?'upper':familyFor(id);detail=id==='head'?'face-base':id==='dress'?'bodice':id;hits=[];right();draw();save();
+    s.part=id;locatePart(id);hits=[];right();draw();save();
   }
   function expandTo(value,animate){
     cancelAnimationFrame(opening);spread=clamp(value,0,1);
@@ -137,7 +154,7 @@ export function mount(el,heading){
     if(!live||!meta)return;
     if(s.stage<3){
       for(const c of $$('.pc-art')){
-        paintStage(c,meta,s,{zoom,grid,yaw,pitch,family,detail,focus,spread:shownSpread,mode:c.dataset.paint||mode}).then(areas=>{if(areas&&c.isConnected&&(s.stage===0||s.stage===2)){hits=areas;c.dataset.regions=String(areas.length);}}).catch(()=>{if(c.isConnected)showCanvasError();});
+        paintStage(c,meta,s,{zoom,grid,yaw,pitch,family,detail,focus,spread:shownSpread,mode:c.dataset.paint||mode}).then(areas=>{if(areas&&c.isConnected&&(s.stage===0||s.stage===2)){hits=areas;c.dataset.regions=String(areas.length);if(struct()&&orderKey(currentStack(meta,s))!==orderStamp){right();if(focus)draw();}}}).catch(()=>{if(c.isConnected)showCanvasError();});
       }
     }else{
       const frame=s.stage>=4 && clip?.frames.length?nearest(clip.frames,t):null;
@@ -239,8 +256,8 @@ export function mount(el,heading){
     if(b.dataset.layer){const id=b.dataset.layer;
       const hidden=new Set(s.hidden);
       if(struct()){
-        const siblings=family==='face'?meta.details.head:['upper','lower'].includes(family)?meta.details.dress:[];
-        const parent=family==='face'?'head':'dress';
+        const parent=currentStack(meta,s).find(g=>g.id===family)?.parts.find(p=>p.id===id)?.parent;
+        const siblings=meta.details?.[parent]||[];
         if(siblings.length&&hidden.delete(parent))for(const r of siblings)hidden.add(r.id);
         if(/^(white|lash|iris)-/.test(id)){
           const side=id.split('-')[1];
@@ -259,7 +276,7 @@ export function mount(el,heading){
       case 'focus-plate':
         if(mode!=='exploded'){mode='exploded';center();focus=true;}else focus=!focus;
         right();draw();break;
-      case 'reset-camera':camera(51,14);break;
+      case 'reset-camera':camera(-51,14);break;
       case 'inspect-face':family='face';detail='face-base';focus=true;mode='exploded';right();center();break;
       case 'reset-look':s.look={...defaultLook};changeLook('baseOnly',false);break;
       case 'import-look':showDialog(uploadDialog(swappableSlot(detail)==='mouth'?'handRight':swappableSlot(detail)||'handRight'));break;
@@ -357,8 +374,7 @@ export function mount(el,heading){
       const [parts,cat,stored]=await Promise.all([read('/preview-data/parts.json'),read('/preview-api/catalog'),read('/preview-api/state')]);
       if(!live)return;meta=parts;catalog=cat;if(stored?.version===1){s={...initial(),...stored};savestatus='已保存到本机';}
       el.innerHTML=`<div class="pc-workspace"><aside class="pc-workflow"><div class="pc-nav-title">制作流程 <span id="pc-progress"></span></div><div class="pc-progress-line"><i></i></div><nav id="pc-nav" aria-label="制作步骤"></nav><div class="pc-file"><span class="pc-file-icon">${ico('folder')}</span><span><small>当前项目</small><b>白发双马尾</b></span><button class="pc-button" data-do="sources" title="查看参考素材" aria-label="查看参考素材">${ico('chev')}</button></div></aside><section class="pc-main"><div class="pc-projectbar pc-project-list"><button class="pc-project-id" aria-label="查看项目素材" data-do="sources" title="查看项目素材">${ico('photo')} 白发双马尾 <small>流程预览</small></button><button class="pc-button" data-do="save" title="保存当前进度"><i></i><span id="pc-save">${savestatus}</span></button></div><div id="pc-center"></div><div id="pc-foot"></div></section><aside id="pc-inspector" aria-label="步骤检查器"></aside></div><dialog id="pc-dialog"></dialog><div class="pc-toast" role="status" hidden></div>`;
-      s.pending={side:'r',handPose:'follow',...s.pending};s.look={...defaultLook,...s.look};s.uploads=s.uploads||[];family=s.part==='dress'?'upper':familyFor(s.part);
-      detail=s.part==='head'?'face-base':s.part==='dress'?'bodice':s.part;
+      s.pending={side:'r',handPose:'follow',...s.pending};s.look={...defaultLook,...s.look};s.uploads=s.uploads||[];locatePart(s.part);
       for(const part of meta.parts.filter(p=>p.inferred>0))s.drafts[part.id]??=[{dx:0,dy:0,note:'已对齐的样例候选'}];
       const link=new URL(location.href),exploded=link.searchParams.get('view')==='exploded',wear=link.searchParams.get('view')==='basewear';
       if(wear)s.look={...s.look,baseOnly:true};

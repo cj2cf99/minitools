@@ -38,6 +38,12 @@ def prepare_art(project, out):
         actor = transparent_backdrop(src)
     write_webp(actor, out / "actor.webp")
     info = build_parts(study, data, actor, out)
+    # 只继承实际部件之间的遮挡关系，试验挡板不进入人物叠放。
+    by_id = {p["id"]: p for p in info}
+    for part in data["parts"]:
+        fronts = [name for name in part.get("occluded_by", []) if name in by_id]
+        if fronts:
+            by_id[part["id"]]["occluded_by"] = fronts
     details = build_details(project, out, info, actor.size)
     save_json(out / "parts.json", {"width": actor.width, "height": actor.height, "parts": info, "details": details,
                                   "wear": build_sportswear(out, info, actor.size)})

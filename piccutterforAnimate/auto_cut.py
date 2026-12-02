@@ -27,6 +27,8 @@ BASE_WEAR = {
     "bottom": {"color": "#f0e1c6", "label": "偏浅肤色的淡米黄色不透明高腰瑜伽长裤，有腰头与沿外侧连续到踝部的裤缝"},
 }
 
+DISPLAY_GROUPS = ("ornament", "upper", "lower", "shoes", "front", "face", "tips", "body", "rear")
+
 PLAN_PROMPT = """你是二维角色分层原画师。认真看这张新立绘，按可以各自活动和相互遮挡的完整大组件分组。
 覆盖图中角色，不要把背景当部件。先分头底、发型/帽饰、躯干/外衣、遮挡物、独立移动的肢体等，按实际形象增减。
 对称但能独立活动的部分分开。衣服只是表面纹理时可以归入躯干；遮住身体的大件外衣、包、挡板等单列。
@@ -35,9 +37,11 @@ PLAN_PROMPT = """你是二维角色分层原画师。认真看这张新立绘，
 头/躯干等功能必需且完全看不到的部件也可以提出。只覆盖画框内的角色，不凭空补出裁出画框的半身。
 这里的 partial 是该部件的有意义形状被另一个实物覆盖；unseen 是该组件没有任何可信可见像素；visible 是形状完整。
 返回 JSON 对象 {"parts":[{"id":"short-ascii-id","label":"中文部件名","visibility":"visible|partial|unseen",
-"occluded_by":["前面的另一个部件id"],"box":[y_min,x_min,y_max,x_max],
+"occluded_by":["前面的另一个部件id"],"display_group":"类别","box":[y_min,x_min,y_max,x_max],
 "positive":[[x,y]],"negative":[[x,y]],"appearance":"朝向、颜色、特征、接点与需要补出的区域",
 "children":["部件通过后才需细切的子片名称"]}]}。
+display_group 按实际内容填写 ornament 配饰、upper 上衣、lower 下装、shoes 鞋履、front 前发、face 面部、tips 手脚、body 身体四肢、rear 后发。
+画面相交处照实记录 occluded_by，例如手横在上衣前面，上衣的 occluded_by 应包含这只手。无真实遮挡的层按装饰、衣服、人物排列。
 坐标均相对于整张原图，左上为零，右下为1000。box 紧贴预期完整组件外形，包括隐藏范围，不要包入别的部件。
 positive 选2至4处只落在本部件真实可见的像素上；negative 选邻近的别的部件或背景。unseen 的两个点列表为空。
 partial 和 unseen 必须列出图中真实的前层 ID；visible 的 occluded_by 为空。不要重复部件或输出数学表达式。
@@ -200,6 +204,8 @@ def validate_plan(plan, size, *, require_type=False):
         children = p.get("children", [])
         if not isinstance(children, list) or any(not isinstance(x, str) or not x.strip() for x in children):
             raise ValueError("子片名称应为非空字符串")
+        if require_type and "display_group" in p and p["display_group"] not in DISPLAY_GROUPS:
+            raise ValueError(f"{p['id']} 的 display_group 不属于支持的展示类别")
         verify_points(p, size, kind != "unseen")
         if kind != "unseen":
             prompts_for(p, size, part_crop(p, size))
@@ -894,6 +900,8 @@ def update_manifest(root, state, parts):
                   "crop": part_crop(p, state["size"]), **item}
         if p.get("body_role"):
             record["body_role"] = p["body_role"]
+        if p.get("display_group"):
+            record["display_group"] = p["display_group"]
         if p.get("appearance_slot"):
             record["appearance_slot"] = p["appearance_slot"]
         if p.get("base_wear") in BASE_WEAR:

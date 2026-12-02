@@ -1,9 +1,9 @@
-import {families,facePlanes,facePlane,defaultLook,presets,presetNames,swappableSlot} from './appearance.js';
+import {innerPlanes,planeFor,tierRuns,currentStack,defaultLook,presets,presetNames,swappableSlot} from './appearance.js';
 import {esc,ico,iconBtn} from './panels.js';
 
-export const representative={rear:'hair-back',body:'torso',upper:'dress',lower:'dress',tips:'hand-right',face:'head',front:'hair-front'};
-export function familyList(group){
- return `<div class="pc-families pc-mode-list" aria-label="结构层">${Object.entries(families).map(([k,f])=>`<button class="pc-button" data-family="${k}" aria-pressed="${k===group}" style="--plate-color:${f.color}"><i></i>${f.name}</button>`).join('')}</div>`;
+export const representative={ornament:'neck-bow',upper:'bodice',lower:'skirt',shoes:'shoe-right',front:'hair-front',face:'face-base',tips:'hand-right',body:'torso',rear:'hair-back'};
+function familyList(group,stack){
+ return `<div class="pc-families pc-mode-list" aria-label="从前景到后景的图层">${tierRuns(stack).map(({tier,items})=>`<div class="pc-tier"><strong>${tier}</strong><div>${items.map(f=>`<button class="pc-button" data-family="${f.id}" aria-pressed="${f.id===group}" style="--plate-color:${f.color}"><i></i>${esc(f.name)}</button>`).join('')}</div></div>`).join('')}</div>`;
 }
 function picker(s,key){
  const look={...defaultLook,...s.look},uploads=(s.uploads||[]).filter(a=>a.slot===key||(a.slot?.startsWith('hand')&&key.startsWith('hand')));
@@ -18,19 +18,18 @@ export function appearanceControls(s){
  <div class="pc-look-actions pc-action-list"><button class="pc-outline" data-do="import-look">${ico('plus')}导入替换图</button><button class="pc-outline" data-do="reset-look">恢复默认</button></div></div>`;
 }
 export function structuralPanel(s,meta,v,info){
- const f=v.family,parts=f==='face'?meta.details.head:f==='upper'||f==='lower'?meta.details.dress.filter(r=>r.id===(f==='upper'?'bodice':'skirt')):meta.parts.filter(p=>{
-  if(f==='rear'||f==='front')return p.id===representative[f];if(f==='tips')return /^(hand|foot)-/.test(p.id);return ['neck','torso','pelvis'].includes(p.id)||/^(upperarm|forearm|thigh|shin)-/.test(p.id);
- }).map(p=>({...p,label:info[p.id].label}));
- const hasHidden=r=>s.hidden.includes(r.id)||(f==='face'&&s.hidden.includes('head'))||((f==='upper'||f==='lower')&&s.hidden.includes('dress'))||
+ const stack=currentStack(meta,s),family=stack.find(g=>g.id===v.family)||stack[0],f=family.family;
+ const parts=family.parts.map(r=>({...r,label:r.label||info[r.parent]?.label||r.id}));
+ const hasHidden=r=>s.hidden.includes(r.id)||s.hidden.includes(r.parent)||
   f==='face'&&/^(white|iris|lash)-/.test(r.id)&&s.hidden.includes('eye-'+r.id.split('-')[1]);
  const row=r=>`<div class="pc-struct-row ${r.id===v.detail?'selected':''}"><button class="pc-button pc-piece-select" data-piece="${r.id}" aria-pressed="${r.id===v.detail}">${esc(r.label)}</button><button class="pc-icon" data-layer="${r.id}" aria-label="${esc(r.label)}可见" aria-pressed="${!hasHidden(r)}">${ico(hasHidden(r)?'off':'eye')}</button></div>`;
  let listing='';
- if(f==='face'){
-  listing=Object.entries(facePlanes).map(([id,label])=>`<div class="pc-feature-row"><small>${label}</small><div>${parts.filter(r=>facePlane(r.id)===id).map(row).join('')}</div></div>`).join('');
+ if(innerPlanes[f]){
+  listing=Object.entries(innerPlanes[f]).filter(([id])=>parts.some(r=>planeFor(r.id,f)===id)).map(([id,label])=>`<div class="pc-feature-row"><small>${label}</small><div>${parts.filter(r=>planeFor(r.id,f)===id).map(row).join('')}</div></div>`).join('');
  }else listing=`<div class="pc-struct-list">${parts.map(row).join('')}</div>`;
  const relevant=swappableSlot(v.detail)||({face:'mouth',front:'hair',rear:'hair'}[f]);
- const groupChoice=`<div class="pc-section-title"><h4>${families[f].name}</h4><button class="pc-button pc-focus" data-do="focus-plate" aria-pressed="${v.focus}">${ico(v.focus?'layers':'frame')}${v.focus?'回到总览':'组内拆分'}</button></div>`;
- return `<div class="pc-panel-title">${ico('layers')}<h3>结构分层</h3><span>7 组</span></div>${familyList(f)}
+ const groupChoice=`<div class="pc-section-title"><h4>${esc(family.name)}</h4><button class="pc-button pc-focus" data-do="focus-plate" aria-pressed="${v.focus}">${ico(v.focus?'layers':'frame')}${v.focus?'回到总览':'组内拆分'}</button></div>`;
+ return `<div class="pc-panel-title">${ico('layers')}<h3>结构分层</h3><span>前景 → 后景</span></div>${familyList(family.id,stack)}
  <div class="pc-section">${groupChoice}${listing}${s.hidden.length?'<button class="pc-outline" data-do="all-layers">全部可见</button>':''}</div>${relevant?picker(s,relevant):''}
  <details class="pc-outfit-details" ${v.outfitOpen?'open':''}><summary>${ico('sliders')}换图与底衣</summary>${appearanceControls(s)}</details>`;
 }
