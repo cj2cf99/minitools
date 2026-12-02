@@ -1,0 +1,16 @@
+{
+  "pass": false,
+  "fix": "redraw",
+  "reason": "图4右上缝线边缘残留了斜挎包带遮挡形成的残损杂色伪影，未清理干净。",
+  "feedback": "清理右上缝线处的杂色残留，确保躯干轮廓和表面干净平整。",
+  "target_box": null,
+  "measurements": {
+    "observed_px": 110748,
+    "method": "先移走遮挡再切分",
+    "alignment": "scene-features",
+    "feature_inliers": 219,
+    "uncertain_edge_px": 495,
+    "inferred_px": 208333,
+    "uncovered_fraction": 0.201
+  }
+}

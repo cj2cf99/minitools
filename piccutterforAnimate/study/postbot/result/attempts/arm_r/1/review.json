@@ -1,0 +1,10 @@
+{
+  "pass": false,
+  "fix": "redraw",
+  "reason": "肩部与上臂结构发生畸变拉长，并混入了身体边缘杂线",
+  "feedback": "重绘上臂及肩甲部分，保持与原画一致的圆润比例，并清除外侧多余的线条残渣",
+  "target_box": null,
+  "measurements": {
+    "observed_px": 38132
+  }
+}

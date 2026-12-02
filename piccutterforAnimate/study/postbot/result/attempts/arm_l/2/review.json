@@ -1,0 +1,47 @@
+{
+  "pass": true,
+  "fix": "accept",
+  "reason": "左臂结构完整补齐，与躯干分离合理，轮廓线条平滑无残留前层边缘。",
+  "feedback": "",
+  "target_box": null,
+  "measurements": {
+    "observed_px": 34228,
+    "method": "先移走遮挡再切分",
+    "alignment": "scene-features",
+    "feature_inliers": 76,
+    "uncertain_edge_px": 266,
+    "inferred_px": 3074,
+    "uncovered_fraction": 0.8045
+  },
+  "occlusion_correction": {
+    "polygons": [
+      [
+        [
+          198,
+          126
+        ],
+        [
+          194,
+          185
+        ],
+        [
+          277,
+          342
+        ],
+        [
+          265,
+          307
+        ],
+        [
+          234,
+          237
+        ],
+        [
+          220,
+          160
+        ]
+      ]
+    ],
+    "by": "躯干"
+  }
+}

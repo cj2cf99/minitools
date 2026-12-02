@@ -1,0 +1,27 @@
+{
+  "pass": true,
+  "fix": "accept",
+  "reason": "领口遮挡部分补全自然，边缘清晰且契合结构。",
+  "feedback": "",
+  "target_box": null,
+  "measurements": {
+    "observed_px": 19630,
+    "alignment": "visual-anchors",
+    "candidate_to_crop": [
+      [
+        0.7213147337273641,
+        -0.00028628974313177656,
+        3.605394442493429
+      ],
+      [
+        0.00028628974313177656,
+        0.7213147337273641,
+        -332.53010428327417
+      ]
+    ],
+    "max_anchor_error_px": 4.91,
+    "uncertain_edge_px": 1392,
+    "inferred_px": 80032,
+    "uncovered_fraction": 0.1987
+  }
+}

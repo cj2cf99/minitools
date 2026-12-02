@@ -1,0 +1,72 @@
+{
+  "source_sha256": "a97e5bd912e04d0f3206662f30225b236f942228bcf7fbf7e8d9e1ffd07231b1",
+  "size": [
+    1122,
+    1402
+  ],
+  "vision": "gemini-3.8-flash",
+  "artist": "gemini-3.1-flash-image",
+  "parts": {
+    "hat": {
+      "status": "done",
+      "attempts": 3,
+      "reason": "帽檐内部暗面及底部边缘补全完整自然，与头部结构吻合良好且无残留瑕疵。",
+      "review": "attempts/hat/3/review.json",
+      "visibility": "partial",
+      "occlusion_correction": "green_head",
+      "children": []
+    },
+    "bag": {
+      "status": "done",
+      "attempts": 2,
+      "reason": "邮差包主体与扣件结构完整，轮廓补全自然且叠回对位准确",
+      "review": "attempts/bag/2/review.json",
+      "children": []
+    },
+    "arm_r": {
+      "status": "done",
+      "attempts": 2,
+      "reason": "部件完整补齐了上臂遮挡区域，轮廓和风格与原画一致，叠回吻合良好。",
+      "review": "attempts/arm_r/2/review.json",
+      "children": [
+        "children/right_hand.png",
+        "children/remainder.png"
+      ]
+    },
+    "arm_l": {
+      "status": "done",
+      "attempts": 2,
+      "reason": "左臂结构完整补齐，与躯干分离合理，轮廓线条平滑无残留前层边缘。",
+      "review": "attempts/arm_l/2/review.json",
+      "visibility": "partial",
+      "occlusion_correction": "躯干",
+      "children": [
+        "children/left_hand.png",
+        "children/remainder.png"
+      ]
+    },
+    "head": {
+      "status": "provider_blocked",
+      "attempts": 6,
+      "reason": "绘图模型未返回部件图片，结束原因 PROHIBITED_CONTENT",
+      "review": "attempts/head/6/review.json",
+      "provider_review": "attempts/head/5/review.json"
+    },
+    "torso": {
+      "status": "rejected",
+      "attempts": 8,
+      "reason": "躯干正面中间多画了一列无依据的扣子与竖缝线，且原有双排扣结构不准确。",
+      "review": "attempts/torso/8/review.json"
+    },
+    "leg_r": {
+      "status": "waiting_front",
+      "attempts": 0,
+      "reason": "等待前层完成验收：torso"
+    },
+    "leg_l": {
+      "status": "waiting_front",
+      "attempts": 0,
+      "reason": "等待前层完成验收：torso"
+    }
+  }
+}

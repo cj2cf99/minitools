@@ -59,3 +59,7 @@ node scripts/preview-tarot.mjs
 - 本页纯静态，可用 `.claude/launch.json` 的 `static` 配置预览（`python -m http.server 8798 --bind 127.0.0.1 --directory public`），不连任何线上数据。
 
 正式本地验收使用隔离的游戏 Worker、主站菜单外壳和小时 API Worker。工作目录、初始化、三个终端的启动命令和验收步骤见[告解骰本地验收](docs/sindie/LOCAL_ACCEPTANCE.md)。
+
+## 本地工具
+
+- [piccutterforAnimate](piccutterforAnimate/README.md) 从单张角色立绘自动分组、补全遮挡并切出可独立活动的部件。

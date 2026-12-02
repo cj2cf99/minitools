@@ -1,0 +1,28 @@
+{
+  "pass": false,
+  "fix": "redraw",
+  "reason": "图4部件正面缝线断裂不连贯，且右上方残留了挎包带边缘的杂色瑕疵。",
+  "feedback": "补全躯干中央垂直缝线使其平滑贯通，并清理原斜挎包带遮挡处的杂色残渣。",
+  "target_box": null,
+  "measurements": {
+    "observed_px": 108251,
+    "method": "独立完整补绘",
+    "alignment": "visual-anchors",
+    "candidate_to_crop": [
+      [
+        1.0840527813515446,
+        0.009884593471719038,
+        1.031449399004018
+      ],
+      [
+        -0.009884593471719038,
+        1.0840527813515446,
+        -11.086917511762152
+      ]
+    ],
+    "max_anchor_error_px": 1.17,
+    "uncertain_edge_px": 2992,
+    "inferred_px": 245158,
+    "uncovered_fraction": 0.3171
+  }
+}

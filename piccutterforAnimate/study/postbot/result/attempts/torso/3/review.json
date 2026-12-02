@@ -1,0 +1,28 @@
+{
+  "pass": false,
+  "fix": "redraw",
+  "reason": "图4右上角留有明显的原背包肩带残留杂色与破碎线段，结构断裂未清理干净。",
+  "feedback": "请清理右上侧肩带留下的残色与破损线段，补全平滑的躯干右侧边缘和结构线。",
+  "target_box": null,
+  "measurements": {
+    "observed_px": 107931,
+    "method": "独立完整补绘",
+    "alignment": "visual-anchors",
+    "candidate_to_crop": [
+      [
+        1.0976384763142266,
+        0.042860070732585,
+        -26.461556246921734
+      ],
+      [
+        -0.042860070732585,
+        1.0976384763142266,
+        3.75932295873168
+      ]
+    ],
+    "max_anchor_error_px": 18.03,
+    "uncertain_edge_px": 3312,
+    "inferred_px": 217658,
+    "uncovered_fraction": 0.244
+  }
+}

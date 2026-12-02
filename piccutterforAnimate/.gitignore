@@ -1,0 +1,6 @@
+.tools/
+models/
+trial/
+runs/
+__pycache__/
+*.pyc

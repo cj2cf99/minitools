@@ -1,0 +1,10 @@
+{
+  "pass": false,
+  "fix": "mask",
+  "reason": "部件顶部和底部附带了不属于耳罩的多余黑色线条结构",
+  "feedback": "清除上下两侧多余的线条延伸，仅保留耳罩主体结构",
+  "target_box": null,
+  "measurements": {
+    "observed_px": 17826
+  }
+}

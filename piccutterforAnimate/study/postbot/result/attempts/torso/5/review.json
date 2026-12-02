@@ -1,0 +1,16 @@
+{
+  "pass": false,
+  "fix": "redraw",
+  "reason": "图4部件右上方留有斜挎包带的杂色残留瑕疵，且腹部正中接缝与扣子补全结构不连贯。",
+  "feedback": "清除右上边缘的挎包残留色块，平滑补全躯干中间的竖缝与被挡扣子。",
+  "target_box": null,
+  "measurements": {
+    "observed_px": 110652,
+    "method": "先移走遮挡再切分",
+    "alignment": "scene-features",
+    "feature_inliers": 225,
+    "uncertain_edge_px": 591,
+    "inferred_px": 209665,
+    "uncovered_fraction": 0.2106
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "source": "source.png",
+  "size": [
+    1122,
+    1402
+  ],
+  "finished": false,
+  "parts": [
+    {
+      "id": "arm_l",
+      "label": "角色左臂",
+      "visibility": "partial",
+      "occluded_by": [],
+      "crop": [
+        754,
+        574,
+        1072,
+        1068
+      ],
+      "status": "done",
+      "attempts": 2,
+      "reason": "左臂结构完整补齐，与躯干分离合理，轮廓线条平滑无残留前层边缘。",
+      "review": "attempts/arm_l/2/review.json",
+      "occlusion_correction": "躯干",
+      "children": [
+        "parts/arm_l/children/left_hand.png",
+        "parts/arm_l/children/remainder.png"
+      ],
+      "complete": "parts/arm_l/complete.png",
+      "visible": "parts/arm_l/visible.png",
+      "inferred": "parts/arm_l/inferred.png"
+    },
+    {
+      "id": "arm_r",
+      "label": "角色右臂",
+      "visibility": "visible",
+      "occluded_by": [],
+      "crop": [
+        30,
+        574,
+        349,
+        1068
+      ],
+      "status": "done",
+      "attempts": 2,
+      "reason": "部件完整补齐了上臂遮挡区域，轮廓和风格与原画一致，叠回吻合良好。",
+      "review": "attempts/arm_r/2/review.json",
+      "children": [
+        "parts/arm_r/children/right_hand.png",
+        "parts/arm_r/children/remainder.png"
+      ],
+      "complete": "parts/arm_r/complete.png",
+      "visible": "parts/arm_r/visible.png"
+    },
+    {
+      "id": "hat",
+      "label": "邮递员帽子",
+      "visibility": "partial",
+      "occluded_by": [],
+      "crop": [
+        139,
+        0,
+        962,
+        521
+      ],
+      "status": "done",
+      "attempts": 3,
+      "reason": "帽檐内部暗面及底部边缘补全完整自然，与头部结构吻合良好且无残留瑕疵。",
+      "review": "attempts/hat/3/review.json",
+      "occlusion_correction": "green_head",
+      "children": [],
+      "complete": "parts/hat/complete.png",
+      "visible": "parts/hat/visible.png",
+      "inferred": "parts/hat/inferred.png"
+    },
+    {
+      "id": "bag",
+      "label": "邮差斜挎包",
+      "visibility": "visible",
+      "occluded_by": [],
+      "crop": [
+        138,
+        516,
+        870,
+        1199
+      ],
+      "status": "done",
+      "attempts": 2,
+      "reason": "邮差包主体与扣件结构完整，轮廓补全自然且叠回对位准确",
+      "review": "attempts/bag/2/review.json",
+      "children": [],
+      "complete": "parts/bag/complete.png",
+      "visible": "parts/bag/visible.png"
+    },
+    {
+      "id": "head",
+      "label": "头部",
+      "visibility": "partial",
+      "occluded_by": [
+        "hat"
+      ],
+      "crop": [
+        100,
+        31,
+        1018,
+        824
+      ],
+      "status": "provider_blocked",
+      "attempts": 6,
+      "reason": "绘图模型未返回部件图片，结束原因 PROHIBITED_CONTENT",
+      "review": "attempts/head/6/review.json",
+      "provider_review": "attempts/head/5/review.json"
+    },
+    {
+      "id": "torso",
+      "label": "躯干躯体",
+      "visibility": "partial",
+      "occluded_by": [
+        "bag"
+      ],
+      "crop": [
+        0,
+        323,
+        1122,
+        1402
+      ],
+      "status": "rejected",
+      "attempts": 8,
+      "reason": "躯干正面中间多画了一列无依据的扣子与竖缝线，且原有双排扣结构不准确。",
+      "review": "attempts/torso/8/review.json"
+    },
+    {
+      "id": "leg_l",
+      "label": "角色左腿与脚",
+      "visibility": "partial",
+      "occluded_by": [
+        "torso"
+      ],
+      "crop": [
+        493,
+        1038,
+        911,
+        1402
+      ],
+      "status": "waiting_front",
+      "attempts": 0,
+      "reason": "等待前层完成验收：torso"
+    },
+    {
+      "id": "leg_r",
+      "label": "角色右腿与脚",
+      "visibility": "partial",
+      "occluded_by": [
+        "torso"
+      ],
+      "crop": [
+        171,
+        1037,
+        593,
+        1402
+      ],
+      "status": "waiting_front",
+      "attempts": 0,
+      "reason": "等待前层完成验收：torso"
+    }
+  ]
+}

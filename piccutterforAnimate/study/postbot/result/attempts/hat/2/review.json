@@ -1,0 +1,10 @@
+{
+  "pass": false,
+  "fix": "redraw",
+  "reason": "帽檐下沿修补不完整且边缘生硬，未补充帽子底部内部结构",
+  "feedback": "补全帽子下方因头部遮挡而缺失的帽檐底边及内衬结构，使帽子成为独立的完整帽型。",
+  "target_box": null,
+  "measurements": {
+    "observed_px": 165895
+  }
+}

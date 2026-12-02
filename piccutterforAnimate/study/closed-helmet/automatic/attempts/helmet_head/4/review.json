@@ -1,0 +1,55 @@
+{
+  "pass": true,
+  "fix": "accept",
+  "reason": "头盔主体结构完整闭合，遮挡修补平滑自然，前层平移后无多余残留线稿。",
+  "feedback": "",
+  "target_box": null,
+  "measurements": {
+    "observed_px": 377145,
+    "method": "先移走遮挡再切分",
+    "alignment": "scene-features",
+    "feature_inliers": 55,
+    "uncertain_edge_px": 818,
+    "inferred_px": 46392,
+    "uncovered_fraction": 0.8635
+  },
+  "occlusion_correction": {
+    "polygons": [
+      [
+        [
+          311,
+          836
+        ],
+        [
+          401,
+          888
+        ],
+        [
+          500,
+          897
+        ],
+        [
+          599,
+          888
+        ],
+        [
+          689,
+          836
+        ],
+        [
+          608,
+          860
+        ],
+        [
+          500,
+          874
+        ],
+        [
+          392,
+          860
+        ]
+      ]
+    ],
+    "by": "红色领圈/颈部装甲"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "pass": false,
+  "fix": "redraw",
+  "reason": "候选件外形与原画轮廓不吻合，且补充的圆环结构上下颠倒或位置偏移",
+  "feedback": "重新生成红色领口底座，应匹配原画底部平滑边缘及梯形轮廓，向上合理延伸闭合弧面，避免生成突兀的圆环空洞",
+  "target_box": null,
+  "measurements": {
+    "observed_px": 18513,
+    "alignment": "visual-anchors",
+    "candidate_to_crop": [
+      [
+        0.4117811952832483,
+        -0.0030099934452867123,
+        163.77260405434367
+      ],
+      [
+        0.0030099934452867123,
+        0.4117811952832483,
+        -39.173900287740494
+      ]
+    ],
+    "max_anchor_error_px": 60.46,
+    "uncertain_edge_px": 2509,
+    "inferred_px": 49021,
+    "uncovered_fraction": 0.3894
+  }
+}

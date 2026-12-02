@@ -1,0 +1,10 @@
+{
+  "pass": false,
+  "fix": "redraw",
+  "reason": "拆件携带了头盔外侧延伸结构，未分离出纯粹耳罩部件",
+  "feedback": "去除耳罩上部和侧后方属于头盔外壳的延伸结构，仅保留耳罩主体",
+  "target_box": null,
+  "measurements": {
+    "observed_px": 17624
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "pass": false,
+  "fix": "redraw",
+  "reason": "部件内部留有帽子边缘贴合造成的明显色差块与伪影，眼睛边缘出现毛刺破损，且头顶形态过于拉长不成比例。",
+  "feedback": "清理头部表面残留的遮挡物痕迹，保持色调平滑统一；修复眼球边缘毛刺，并将头顶补全为自然圆润的蛋形机器人颅骨轮廓。",
+  "target_box": null,
+  "measurements": {
+    "observed_px": 97236,
+    "method": "独立完整补绘",
+    "alignment": "visual-anchors",
+    "candidate_to_crop": [
+      [
+        0.853078218119823,
+        -0.005695328134868577,
+        21.37818480262358
+      ],
+      [
+        0.005695328134868577,
+        0.853078218119823,
+        -32.84376126106269
+      ]
+    ],
+    "max_anchor_error_px": 21.93,
+    "uncertain_edge_px": 2597,
+    "inferred_px": 176660,
+    "uncovered_fraction": 0.4038
+  }
+}

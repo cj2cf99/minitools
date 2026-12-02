@@ -1,0 +1,10 @@
+{
+  "pass": true,
+  "fix": "accept",
+  "reason": "部件完整补齐了轮廓，叠回原画对齐良好。",
+  "feedback": "",
+  "target_box": null,
+  "measurements": {
+    "observed_px": 14657
+  }
+}

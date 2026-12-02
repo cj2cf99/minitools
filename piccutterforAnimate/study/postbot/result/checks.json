@@ -1,0 +1,14 @@
+{
+  "accepted_parts": 4,
+  "child_layers": 2,
+  "source_pixel_mismatches": 0,
+  "duplicate_visible_pixels": 0,
+  "provenance_overlap_pixels": 0,
+  "child_rebuild_mismatches": 0,
+  "pending_parts": [
+    "head",
+    "torso",
+    "leg_l",
+    "leg_r"
+  ]
+}

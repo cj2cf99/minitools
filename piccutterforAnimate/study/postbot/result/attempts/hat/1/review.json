@@ -1,0 +1,10 @@
+{
+  "pass": false,
+  "fix": "redraw",
+  "reason": "帽子底部未作任何合理的内沿补全，仅保留了头部抠除后的破碎凹陷缺口",
+  "feedback": "补齐帽子底部内沿与帽檐遮挡结构的弧线轮廓，消除头部轮廓留下的残缺凹陷",
+  "target_box": null,
+  "measurements": {
+    "observed_px": 168123
+  }
+}

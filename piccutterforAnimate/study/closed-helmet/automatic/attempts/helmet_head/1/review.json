@@ -1,0 +1,10 @@
+{
+  "pass": false,
+  "fix": "redraw",
+  "reason": "头盔底部补全结构破碎不规整，出现明显杂乱黑块残留",
+  "feedback": "请平滑补全头盔底部与颈部衔接处的圆弧外轮廓，清除破碎毛刺",
+  "target_box": null,
+  "measurements": {
+    "observed_px": 418497
+  }
+}

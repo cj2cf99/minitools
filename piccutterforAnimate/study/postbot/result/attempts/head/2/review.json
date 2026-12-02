@@ -1,0 +1,9 @@
+{
+  "pass": false,
+  "fix": "redraw",
+  "reason": "绘图模型未返回部件图片，结束原因 PROHIBITED_CONTENT",
+  "feedback": "绘图模型未返回部件图片，结束原因 PROHIBITED_CONTENT",
+  "measurements": {
+    "observed_px": 99833
+  }
+}

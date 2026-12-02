@@ -1,0 +1,48 @@
+{
+  "source_sha256": "1691e2b33953cb52fe7f6dad2206820e9f913ad0166ba34b078fd31c5ad9e2d7",
+  "size": [
+    1254,
+    1254
+  ],
+  "vision": "gemini-3.8-flash",
+  "artist": "gemini-3.1-flash-image",
+  "parts": {
+    "ear_piece_right": {
+      "status": "done",
+      "attempts": 1,
+      "reason": "耳罩轮廓完整，补全区域符合原画结构，叠回前层表现自然。",
+      "review": "attempts/ear_piece_right/1/review.json",
+      "children": []
+    },
+    "ear_piece_left": {
+      "status": "done",
+      "attempts": 3,
+      "reason": "部件完整补齐了轮廓，叠回原画对齐良好。",
+      "review": "attempts/ear_piece_left/3/review.json",
+      "children": []
+    },
+    "helmet_head": {
+      "status": "done",
+      "attempts": 4,
+      "reason": "头盔主体结构完整闭合，遮挡修补平滑自然，前层平移后无多余残留线稿。",
+      "review": "attempts/helmet_head/4/review.json",
+      "visibility": "partial",
+      "occlusion_correction": "红色领圈/颈部装甲",
+      "children": []
+    },
+    "neck_collar": {
+      "status": "done",
+      "attempts": 3,
+      "reason": "领口遮挡部分补全自然，边缘清晰且契合结构。",
+      "review": "attempts/neck_collar/3/review.json",
+      "children": []
+    },
+    "inner_head": {
+      "status": "done",
+      "attempts": 1,
+      "reason": "头底圆形补绘形态规整，描边风格一致且中立遮挡贴合良好",
+      "review": "attempts/inner_head/1/review.json",
+      "children": []
+    }
+  }
+}

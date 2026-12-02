@@ -1,0 +1,27 @@
+{
+  "pass": false,
+  "fix": "redraw",
+  "reason": "生成的领口部件形状与原画完全不符，过度外扩成环形且与可见部分无法自然闭合。",
+  "feedback": "领口应为贴合蓝色头部的弧形底座，不需要生成巨大的完整空心圆环，请按原画结构补全合理底座。",
+  "target_box": null,
+  "measurements": {
+    "observed_px": 18753,
+    "alignment": "visual-anchors",
+    "candidate_to_crop": [
+      [
+        0.4130424986809163,
+        -0.008438346593008626,
+        167.54461831053763
+      ],
+      [
+        0.008438346593008626,
+        0.4130424986809163,
+        -47.32212379928129
+      ]
+    ],
+    "max_anchor_error_px": 64.65,
+    "uncertain_edge_px": 2269,
+    "inferred_px": 49148,
+    "uncovered_fraction": 0.3716
+  }
+}

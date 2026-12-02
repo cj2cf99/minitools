@@ -1,0 +1,135 @@
+{
+  "source_size": [
+    1086,
+    1448
+  ],
+  "parts": [
+    {
+      "id": "hair-front",
+      "label": "顶发、刘海与两侧短发",
+      "crop": [
+        265,
+        0,
+        821,
+        556
+      ],
+      "visibility": "visible",
+      "occluded_by": [],
+      "in_front_of": [
+        "head"
+      ],
+      "observed_pixels": 75237
+    },
+    {
+      "id": "head",
+      "label": "头底、双耳与颈部",
+      "crop": [
+        265,
+        0,
+        821,
+        556
+      ],
+      "visibility": "partial",
+      "occluded_by": [
+        "hair-front"
+      ],
+      "in_front_of": [],
+      "observed_pixels": 25740,
+      "candidate_to_crop": [
+        [
+          0.44338127398834903,
+          1.3742324718329395e-07,
+          0.5558577469567221
+        ],
+        [
+          -1.3742324718329395e-07,
+          0.44338127398834903,
+          2.224026158471109
+        ]
+      ],
+      "max_anchor_error_px": 0.0,
+      "inferred_pixels": 66930,
+      "children": [
+        "eye-right.png",
+        "eye-left.png",
+        "remainder.png"
+      ]
+    },
+    {
+      "id": "dress",
+      "label": "连衣裙（遮挡对照）",
+      "crop": [
+        203,
+        324,
+        880,
+        1001
+      ],
+      "visibility": "visible",
+      "occluded_by": [],
+      "in_front_of": [
+        "torso"
+      ],
+      "observed_pixels": 144934
+    },
+    {
+      "id": "hand-right",
+      "label": "角色右手与腕部",
+      "crop": [
+        237,
+        748,
+        429,
+        940
+      ],
+      "visibility": "partial",
+      "occluded_by": [
+        "实验挡板"
+      ],
+      "in_front_of": [],
+      "observed_pixels": 4043,
+      "candidate_to_crop": [
+        [
+          0.16112305239120617,
+          0.0024744848601989406,
+          -5.679510691678693
+        ],
+        [
+          -0.0024744848601989406,
+          0.16112305239120617,
+          -1.2474234969818336
+        ]
+      ],
+      "max_anchor_error_px": 0.65,
+      "inferred_pixels": 1438
+    },
+    {
+      "id": "torso",
+      "label": "裙装下的躯干与大腿接头",
+      "crop": [
+        203,
+        324,
+        880,
+        1001
+      ],
+      "visibility": "unseen",
+      "occluded_by": [
+        "dress"
+      ],
+      "in_front_of": [],
+      "observed_pixels": 0,
+      "candidate_to_crop": [
+        [
+          0.5148766728427481,
+          -2.3940455495864143e-08,
+          15.672344206967805
+        ],
+        [
+          2.3940455495864143e-08,
+          0.5148766728427481,
+          19.60636138146937
+        ]
+      ],
+      "max_anchor_error_px": 10.13,
+      "inferred_pixels": 84720
+    }
+  ]
+}

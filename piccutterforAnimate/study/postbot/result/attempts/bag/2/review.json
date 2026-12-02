@@ -1,0 +1,10 @@
+{
+  "pass": true,
+  "fix": "accept",
+  "reason": "邮差包主体与扣件结构完整，轮廓补全自然且叠回对位准确",
+  "feedback": null,
+  "target_box": null,
+  "measurements": {
+    "observed_px": 174535
+  }
+}

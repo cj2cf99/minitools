@@ -1,0 +1,16 @@
+{
+  "pass": false,
+  "fix": "redraw",
+  "reason": "图4补全的躯干右侧残留了挎包肩带金属扣的杂色瑕疵，且缝线断续不完整。",
+  "feedback": "清除右上方残留的斜挎包黄色金属扣边缘痕迹，并完整补齐中缝虚线缝线。",
+  "target_box": null,
+  "measurements": {
+    "observed_px": 107352,
+    "method": "先移走遮挡再切分",
+    "alignment": "scene-features",
+    "feature_inliers": 224,
+    "uncertain_edge_px": 3891,
+    "inferred_px": 182105,
+    "uncovered_fraction": 0.1157
+  }
+}

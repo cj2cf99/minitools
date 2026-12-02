@@ -1,0 +1,162 @@
+{
+  "parts": [
+    {
+      "id": "neck_collar",
+      "label": "红色领口",
+      "visibility": "partial",
+      "occluded_by": [
+        "helmet_head"
+      ],
+      "box": [
+        744,
+        334,
+        839,
+        663
+      ],
+      "positive": [
+        [
+          499,
+          804
+        ],
+        [
+          431,
+          796
+        ]
+      ],
+      "negative": [
+        [
+          500,
+          680
+        ],
+        [
+          330,
+          830
+        ]
+      ],
+      "appearance": "红色弧形围领/底座，顶部被圆形头盔遮挡，需要向上补充弧度结构以供头部转动",
+      "children": []
+    },
+    {
+      "id": "ear_piece_right",
+      "label": "右侧耳罩",
+      "visibility": "visible",
+      "occluded_by": [],
+      "box": [
+        465,
+        192,
+        642,
+        260
+      ],
+      "positive": [
+        [
+          226,
+          555
+        ]
+      ],
+      "negative": [
+        [
+          180,
+          555
+        ],
+        [
+          315,
+          555
+        ]
+      ],
+      "appearance": "画面左侧蓝色药丸状耳罩突起，附着在头盔侧面",
+      "children": []
+    },
+    {
+      "id": "ear_piece_left",
+      "label": "左侧耳罩",
+      "visibility": "visible",
+      "occluded_by": [],
+      "box": [
+        466,
+        740,
+        642,
+        807
+      ],
+      "positive": [
+        [
+          774,
+          555
+        ]
+      ],
+      "negative": [
+        [
+          820,
+          555
+        ],
+        [
+          685,
+          555
+        ]
+      ],
+      "appearance": "画面右侧蓝色药丸状耳罩突起，附着在头盔侧面",
+      "children": []
+    },
+    {
+      "id": "helmet_head",
+      "label": "头盔主体",
+      "visibility": "visible",
+      "occluded_by": [],
+      "box": [
+        207,
+        203,
+        785,
+        793
+      ],
+      "positive": [
+        [
+          499,
+          321
+        ],
+        [
+          389,
+          638
+        ],
+        [
+          611,
+          638
+        ]
+      ],
+      "negative": [
+        [
+          499,
+          804
+        ],
+        [
+          226,
+          555
+        ],
+        [
+          100,
+          100
+        ]
+      ],
+      "appearance": "圆润的蓝色骑士头盔，带深蓝轮廓线，正面有带折线护面罩纹理及两条缝隙眼槽",
+      "children": []
+    },
+    {
+      "id": "inner_head",
+      "label": "头底",
+      "visibility": "unseen",
+      "occluded_by": [
+        "helmet_head"
+      ],
+      "box": [
+        215,
+        218,
+        775,
+        780
+      ],
+      "positive": [],
+      "negative": [],
+      "appearance": "推测为与画风一致的简易圆润头部素体轮廓，带有粗深蓝描边，底部与红色领口相接，无多余装饰",
+      "children": []
+    }
+  ],
+  "hidden_check": "当前方案中'helmet_head'为全封闭式的蓝色骑士头盔面罩，完全遮蔽了角色头部本体。依据头盔整体移开的规范，需为头盔下补充简洁的素体头底，以便拆件动画中脱下头盔展示。",
+  "hidden_check_version": 2
+}

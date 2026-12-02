@@ -1,0 +1,10 @@
+{
+  "pass": false,
+  "fix": "redraw",
+  "reason": "肩带右上端出现明显的断裂与残缺，未补全完整的斜挎背带结构。",
+  "feedback": "补全右上侧连接至肩部的完整背带与金色金属方扣，修复断裂缝隙。",
+  "target_box": null,
+  "measurements": {
+    "observed_px": 158469
+  }
+}

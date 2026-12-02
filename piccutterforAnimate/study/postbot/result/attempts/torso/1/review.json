@@ -1,0 +1,16 @@
+{
+  "pass": false,
+  "fix": "redraw",
+  "reason": "图4右上区域残留了斜挎包带的杂色伪影瑕疵且右侧扣子缺失一颗",
+  "feedback": "清除右上方的包带残留痕迹，并补齐右侧缺失的第三颗扣子",
+  "target_box": null,
+  "measurements": {
+    "observed_px": 110769,
+    "method": "先移走遮挡再切分",
+    "alignment": "scene-features",
+    "feature_inliers": 224,
+    "uncertain_edge_px": 474,
+    "inferred_px": 210053,
+    "uncovered_fraction": 0.2111
+  }
+}

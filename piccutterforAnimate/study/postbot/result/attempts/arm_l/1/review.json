@@ -1,0 +1,10 @@
+{
+  "pass": false,
+  "fix": "mask",
+  "reason": "部件左侧错误地包含了角色躯干的大片区域与轮廓边缘",
+  "feedback": "请去除左侧粘连的躯干部分，仅保留左臂完整的肩甲、机械臂和手掌结构",
+  "target_box": null,
+  "measurements": {
+    "observed_px": 55536
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "pass": false,
+  "fix": "redraw",
+  "reason": "躯干正面中间多画了一列无依据的扣子与竖缝线，且原有双排扣结构不准确。",
+  "feedback": "去除中间新增的竖缝线和扣子，按照原画左右对称的两列扣子规律补齐被遮挡部分。",
+  "target_box": null,
+  "exclude_source": [],
+  "measurements": {
+    "observed_px": 105169,
+    "method": "先移走遮挡再切分",
+    "alignment": "scene-features",
+    "feature_inliers": 217,
+    "uncertain_edge_px": 300,
+    "inferred_px": 211769,
+    "uncovered_fraction": 0.2114
+  }
+}

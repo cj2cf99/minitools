@@ -1,0 +1,28 @@
+{
+  "pass": false,
+  "fix": "redraw",
+  "reason": "头部补全形状过尖呈蛋形，且表面残留明显的帽檐遮挡接缝与杂色痕迹",
+  "feedback": "头顶轮廓应修整为更扁平圆润的结构，并清理面部残留的拼接斜线与眼睛边缘噪点",
+  "target_box": null,
+  "measurements": {
+    "observed_px": 97713,
+    "method": "独立完整补绘",
+    "alignment": "visual-anchors",
+    "candidate_to_crop": [
+      [
+        0.8378812198251459,
+        -0.0032608811357179367,
+        28.285024503353384
+      ],
+      [
+        0.0032608811357179367,
+        0.8378812198251459,
+        -21.208761805755813
+      ]
+    ],
+    "max_anchor_error_px": 33.44,
+    "uncertain_edge_px": 2120,
+    "inferred_px": 114250,
+    "uncovered_fraction": 0.4288
+  }
+}

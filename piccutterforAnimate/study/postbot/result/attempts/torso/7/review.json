@@ -1,0 +1,17 @@
+{
+  "pass": false,
+  "fix": "redraw",
+  "reason": "补全的躯干中央缝线和纽扣位置不符合原图对称逻辑且下半部分结构过于简单",
+  "feedback": "参考原画领口与侧边缝线走向，补全正面的开襟缝线与纽扣分布，保持与原本米白机体对称一致的构造。",
+  "target_box": null,
+  "exclude_source": [],
+  "measurements": {
+    "observed_px": 109333,
+    "method": "先移走遮挡再切分",
+    "alignment": "scene-features",
+    "feature_inliers": 208,
+    "uncertain_edge_px": 178,
+    "inferred_px": 213312,
+    "uncovered_fraction": 0.2247
+  }
+}

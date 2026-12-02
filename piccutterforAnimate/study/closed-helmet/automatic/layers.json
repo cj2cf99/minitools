@@ -1,0 +1,113 @@
+{
+  "source": "source.png",
+  "size": [
+    1254,
+    1254
+  ],
+  "finished": true,
+  "parts": [
+    {
+      "id": "ear_piece_left",
+      "label": "左侧耳罩",
+      "visibility": "visible",
+      "occluded_by": [],
+      "crop": [
+        900,
+        557,
+        1039,
+        833
+      ],
+      "status": "done",
+      "attempts": 3,
+      "reason": "部件完整补齐了轮廓，叠回原画对齐良好。",
+      "review": "attempts/ear_piece_left/3/review.json",
+      "children": [],
+      "complete": "parts/ear_piece_left/complete.png",
+      "visible": "parts/ear_piece_left/visible.png"
+    },
+    {
+      "id": "ear_piece_right",
+      "label": "右侧耳罩",
+      "visibility": "visible",
+      "occluded_by": [],
+      "crop": [
+        213,
+        556,
+        354,
+        833
+      ],
+      "status": "done",
+      "attempts": 1,
+      "reason": "耳罩轮廓完整，补全区域符合原画结构，叠回前层表现自然。",
+      "review": "attempts/ear_piece_right/1/review.json",
+      "children": [],
+      "complete": "parts/ear_piece_right/complete.png",
+      "visible": "parts/ear_piece_right/visible.png"
+    },
+    {
+      "id": "helmet_head",
+      "label": "头盔主体",
+      "visibility": "partial",
+      "occluded_by": [],
+      "crop": [
+        165,
+        170,
+        1084,
+        1074
+      ],
+      "status": "done",
+      "attempts": 4,
+      "reason": "头盔主体结构完整闭合，遮挡修补平滑自然，前层平移后无多余残留线稿。",
+      "review": "attempts/helmet_head/4/review.json",
+      "occlusion_correction": "红色领圈/颈部装甲",
+      "children": [],
+      "complete": "parts/helmet_head/complete.png",
+      "visible": "parts/helmet_head/visible.png",
+      "inferred": "parts/helmet_head/inferred.png"
+    },
+    {
+      "id": "neck_collar",
+      "label": "红色领口",
+      "visibility": "partial",
+      "occluded_by": [
+        "helmet_head"
+      ],
+      "crop": [
+        252,
+        766,
+        998,
+        1219
+      ],
+      "status": "done",
+      "attempts": 3,
+      "reason": "领口遮挡部分补全自然，边缘清晰且契合结构。",
+      "review": "attempts/neck_collar/3/review.json",
+      "children": [],
+      "complete": "parts/neck_collar/complete.png",
+      "visible": "parts/neck_collar/visible.png",
+      "inferred": "parts/neck_collar/inferred.png"
+    },
+    {
+      "id": "inner_head",
+      "label": "头底",
+      "visibility": "unseen",
+      "occluded_by": [
+        "helmet_head"
+      ],
+      "crop": [
+        0,
+        0,
+        1254,
+        1254
+      ],
+      "status": "done",
+      "attempts": 1,
+      "reason": "头底圆形补绘形态规整，描边风格一致且中立遮挡贴合良好",
+      "review": "attempts/inner_head/1/review.json",
+      "children": [],
+      "complete": "parts/inner_head/complete.png",
+      "visible": "parts/inner_head/visible.png",
+      "inferred": "parts/inner_head/inferred.png"
+    }
+  ]
+}

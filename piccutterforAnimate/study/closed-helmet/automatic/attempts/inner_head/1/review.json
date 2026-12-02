@@ -1,0 +1,14 @@
+{
+  "pass": true,
+  "fix": "accept",
+  "reason": "头底圆形补绘形态规整，描边风格一致且中立遮挡贴合良好",
+  "feedback": "",
+  "target_box": null,
+  "measurements": {
+    "observed_px": 0,
+    "method": "独立完整补绘",
+    "alignment": "box",
+    "inferred_px": 381760,
+    "uncovered_fraction": 0.0114
+  }
+}
